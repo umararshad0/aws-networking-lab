@@ -1,433 +1,323 @@
-# AWS Networking Lab
+# AWS VPC Networking & Connectivity Troubleshooting
 
-A hands-on AWS VPC lab for tracing connectivity between an internet client and an EC2-hosted web server.
+A hands-on AWS infrastructure project demonstrating VPC networking, EC2 connectivity, traffic filtering, and systematic network troubleshooting.
 
-## Problem & Solution
+## Project Overview
 
-- **Problem:** When a server is unreachable, the blocking layer can be difficult to identify across routes and network controls.
-- **Approach:** The lab demonstrates traffic flow through a subnet, route table, Internet Gateway, Network ACL, and Security Group.
-- **Outcome:** Controlled failures show how to isolate network issues one layer at a time.
+Designed and configured an AWS networking environment to provide internet connectivity to an Ubuntu EC2 instance hosting an Nginx web server.
 
-## Screenshots
+The project demonstrates how network traffic moves through AWS networking components and how connectivity failures can be isolated across routing, Network ACLs, and Security Groups.
 
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/vpc-subnets.png" alt="VPC Subnets" width="420">
-      <br><sub>VPC Subnets</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/route-tables.png" alt="Route Tables" width="420">
-      <br><sub>Route Tables</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/security-groups.png" alt="Security Groups" width="420">
-      <br><sub>Security Groups</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/web-sg-inbound.png" alt="Web Security Group Inbound Rules" width="420">
-      <br><sub>Web Security Group Inbound Rules</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/app-sg-inbound.png" alt="Application Security Group Inbound Rules" width="420">
-      <br><sub>Application Security Group Inbound Rules</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/app-sg-outbound.png" alt="Application Security Group Outbound Rules" width="420">
-      <br><sub>Application Security Group Outbound Rules</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/db-sg-inbound.png" alt="Database Security Group Inbound Rules" width="420">
-      <br><sub>Database Security Group Inbound Rules</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/db-sg-outbound.png" alt="Database Security Group Outbound Rules" width="420">
-      <br><sub>Database Security Group Outbound Rules</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/running-instances.png" alt="Running EC2 Instances" width="420">
-      <br><sub>Running EC2 Instances</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/connection-successful.png" alt="Successful Connectivity Test" width="420">
-      <br><sub>Successful Connectivity Test</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/connection-troubleshooting.png" alt="Connectivity Troubleshooting" width="420">
-      <br><sub>Connectivity Troubleshooting</sub>
-    </td>
-    <td></td>
-  </tr>
-</table>
+**Key areas:**
+- AWS VPC and subnet configuration
+- Internet Gateway and route table configuration
+- EC2 networking and Nginx deployment
+- Security Groups and Network ACLs
+- Linux network diagnostics
+- Controlled connectivity failure testing
+- Layer-by-layer troubleshooting
 
-## Architecture Diagram
+## Architecture
 
 ![AWS Networking Lab Architecture](docs/screenshots/was-networking-lab-architecture.drawio.png)
 
-### Architecture Notes
-
-The lab uses a simplified representation of the AWS networking components involved in internet connectivity:
+### Traffic Flow
 
 ```text
-Internet
-   |
-   v
+Internet Client
+      |
+      v
 Internet Gateway
-   |
-   v
+      |
+      v
 VPC: 172.31.0.0/16
-   |
-   v
+      |
+      v
 Route Table
-   |
-   | 0.0.0.0/0 -> Internet Gateway
-   v
+      |
+      v
 Public Subnet: 172.31.32.0/20
-   |
-   v
+      |
+      v
 Network ACL
-   |
-   v
+      |
+      v
 Security Group
-   |
-   v
+      |
+      v
 EC2 Instance
-   |
-   v
+      |
+      v
 Nginx :80
-   |
-   v
+      |
+      v
 HTTP Response
 ```
 
-The diagram is intentionally simplified. The route table determines where traffic is routed, while Network ACLs and Security Groups provide traffic filtering at different layers.
+The route table determines where traffic is routed. Network ACLs and Security Groups control traffic at different networking layers.
 
-## Project Details
+## AWS Infrastructure
 
-### Project Overview
+| Component | Configuration |
+|---|---|
+| Region | `eu-north-1` |
+| Availability Zone | `eu-north-1b` |
+| VPC CIDR | `172.31.0.0/16` |
+| Public Subnet | `172.31.32.0/20` |
+| EC2 Instance | `t3.micro` |
+| Operating System | Ubuntu 24.04 LTS |
+| Network Interface | `ens5` |
+| Web Server | Nginx |
+| Web Protocol | HTTP |
+| Web Port | `80` |
 
+### VPC and Subnet
 
-This lab was built to understand and troubleshoot the complete network path between an internet client and an AWS EC2 instance.
+- Custom VPC created for the project.
+- Public subnet configured with CIDR `172.31.32.0/20`.
+- Public IPv4 address assignment enabled.
+- Subnet deployed in Availability Zone `eu-north-1b`.
 
-The environment includes:
+### Internet Gateway and Route Table
 
-- Custom AWS VPC
-- Public subnet
-- Internet Gateway
-- Route table
-- Network ACL
-- Security Group
-- Ubuntu 24.04 EC2 instance
-- Nginx web server
+The Internet Gateway provides the VPC with a path to the internet.
 
-The lab also includes controlled networking tests where Security Group and Network ACL rules were intentionally changed to observe how they affect connectivity.
-
-> **Scope:** This repository is a lab record with documentation and screenshots. It does not include Terraform, CloudFormation, or scripts to recreate the AWS resources. The CIDRs and settings below describe this lab and should be adapted to your own VPC.
-
-
-### AWS Infrastructure
-
-
-#### VPC
-
-- VPC CIDR: `172.31.0.0/16`
-- VPC ID: created for this lab
-
-#### Subnet
-
-- Subnet CIDR: `172.31.32.0/20`
-- Availability Zone: `eu-north-1b`
-- Subnet ID: created for this lab
-- Public IPv4 address assignment: Enabled
-
-#### Route Table
-
-- Route table: created for this lab
-
-Routes:
+Configured routes:
 
 | Destination | Target | Status |
 |---|---|---|
 | `172.31.0.0/16` | Local | Active |
 | `0.0.0.0/0` | Internet Gateway | Active |
 
-#### Internet Gateway
-
-- Internet Gateway: created for this lab
-- Used to provide internet connectivity for the public subnet.
-
-#### EC2 Instance
+### EC2 Instance
 
 - Instance type: `t3.micro`
 - Operating system: Ubuntu 24.04 LTS
-- Availability Zone: `eu-north-1b`
-- Private IP: assigned dynamically by AWS
+- Private IPv4 address assigned dynamically
 - Network interface: `ens5`
+- Nginx configured as the HTTP web server
 
-#### Security Group
+### Security Group
 
-- Name: `day2-networking-sg`
+Security Group: `day2-networking-sg`
 
-Inbound rules used during the lab:
+Inbound rules used during testing:
 
 | Protocol | Port | Source | Purpose |
 |---|---:|---|---|
 | TCP | 22 | My IP | SSH administration |
 | TCP | 80 | `0.0.0.0/0` | HTTP access |
 
-#### Network ACL
+The HTTP rule was used to validate external connectivity in this lab. Production deployments should restrict access to trusted sources or use an appropriate load-balancing and application security design.
 
-- Network ACL: created for this lab
+### Network ACL
 
-Default lab rules:
+The initial lab configuration used the following rules:
 
 | Direction | Rule | Protocol | Port | Source/Destination | Action |
 |---|---:|---|---|---|---|
 | Inbound | 100 | All | All | `0.0.0.0/0` | Allow |
 | Outbound | 100 | All | All | `0.0.0.0/0` | Allow |
 
-The default `*` rules act as the catch-all deny rules after the numbered rules are evaluated.
+The default `*` rules act as catch-all deny rules after the numbered rules are evaluated.
 
+## Connectivity Testing and Troubleshooting
 
-### Connectivity Testing
+### Test 1 — Security Group Blocking HTTP
 
+The Nginx service was running on the EC2 instance.
 
-#### Test 1 — Security Group Blocking HTTP
+Local validation:
 
-The Nginx service was running successfully on the EC2 instance.
+```bash
+curl -I http://127.0.0.1
+```
 
-Local test:
+The EC2 instance returned:
 
-    curl -I http://127.0.0.1
+```text
+HTTP/1.1 200 OK
+```
 
-The EC2 instance returned `HTTP/1.1 200 OK`, confirming that Nginx was healthy locally.
+This confirmed that Nginx was responding locally.
 
-However, HTTP access from the Mac initially failed because TCP port 80 was not allowed by the EC2 Security Group.
+However, an HTTP request from the Mac initially failed because TCP port 80 was not allowed by the EC2 Security Group.
 
-After adding this inbound Security Group rule:
+The following inbound rule was added:
 
 - Protocol: TCP
 - Port: 80
 - Source: `0.0.0.0/0`
 - Action: Allow
 
-the HTTP request from the Mac returned `HTTP/1.1 200 OK`.
+After the rule was added, the external HTTP request returned:
 
-#### What this demonstrated
+```text
+HTTP/1.1 200 OK
+```
 
-A service can be running correctly on an EC2 instance while external connectivity is blocked by the Security Group.
+**Result:** Confirmed that a service can be healthy locally while external connectivity is blocked by a Security Group.
 
-The Security Group controls traffic reaching the instance network interface.
+### Test 2 — Network ACL Blocking HTTP
 
----
+After confirming that the Security Group allowed HTTP traffic, a temporary Network ACL deny rule was added:
 
-#### Test 2 — Network ACL Blocking HTTP
-
-After confirming that the Security Group allowed HTTP traffic, a temporary Network ACL rule was added:
-
-- Rule number: `90`
-- Protocol: TCP
-- Port: 80
-- Source: `0.0.0.0/0`
-- Action: Deny
+| Setting | Value |
+|---|---|
+| Rule number | `90` |
+| Protocol | TCP |
+| Port | 80 |
+| Source | `0.0.0.0/0` |
+| Action | Deny |
 
 The Security Group continued to allow TCP port 80.
 
-A fresh HTTP request from the Mac then timed out:
+External connectivity was tested from the Mac:
 
-    curl -I --max-time 10 http://<EC2-PUBLIC-IP>
+```bash
+curl -I --max-time 10 http://<EC2-PUBLIC-IP>
+```
 
-This demonstrated that the Network ACL could block the traffic even though the Security Group allowed it.
+The request timed out.
 
-The temporary NACL rule was then removed.
+The temporary Network ACL deny rule was then removed. The same HTTP request subsequently returned:
 
-After removing the deny rule, the same HTTP request once again returned `HTTP/1.1 200 OK`.
+```text
+HTTP/1.1 200 OK
+```
 
-#### Key Lesson
+**Result:** Demonstrated that a Network ACL can block traffic even when the Security Group allows it.
 
-Traffic must successfully pass through the relevant network controls before it can reach the application.
+### Networking Concepts Demonstrated
 
-The simplified traffic path was:
+- **Security Groups:** Stateful traffic filtering associated with an instance's network interface.
+- **Network ACLs:** Stateless traffic filtering at the subnet level.
+- **Route Tables:** Determine the next hop for network traffic.
+- **Internet Gateway:** Enables internet connectivity for appropriately configured VPC resources.
 
-    Internet
-       |
-       v
-    Internet Gateway
-       |
-       v
-    Network ACL
-       |
-       v
-    Security Group
-       |
-       v
-    EC2
-       |
-       v
-    Nginx :80
+## Linux Networking and Diagnostics
 
-The experiment demonstrated the difference between:
+The EC2 instance was inspected using standard Linux networking commands.
 
-- **Security Groups** — stateful, instance/network-interface level
-- **Network ACLs** — stateless, subnet level
+### Network Interface Inspection
 
+```bash
+ip addr show ens5
+```
 
-### Linux Networking and Troubleshooting
+The interface showed the EC2 private IPv4 address within the expected subnet.
 
+### Routing Table Inspection
 
-The EC2 instance was inspected using standard Linux networking tools.
-
-#### Network Interface
-
-The following command was used to inspect the primary network interface:
-
-    ip addr show ens5
-
-The interface showed the private IPv4 address:
-
-    <EC2-PRIVATE-IP>/20
-
-This confirmed that the EC2 instance was attached to the expected subnet.
-
-#### Routing Table
-
-The routing table was inspected with:
-
-    ip route
+```bash
+ip route
+```
 
 The important routes were:
 
-    default via <SUBNET-GATEWAY> dev ens5
-    172.31.32.0/20 dev ens5
+```text
+default via <SUBNET-GATEWAY> dev ens5
+172.31.32.0/20 dev ens5
+```
 
-The default route sends traffic for destinations outside the local subnet through the subnet gateway.
+The default route directs traffic outside the local subnet through the subnet gateway.
 
-The `172.31.32.0/20` route represents the directly connected subnet.
+### Local Service Validation
 
-#### Local Service Testing
+```bash
+curl -I http://127.0.0.1
+```
 
-Nginx was tested locally from the EC2 instance:
+This verified that Nginx was responding locally.
 
-    curl -I http://127.0.0.1
+### External Connectivity Validation
 
-A successful `HTTP 200 OK` response confirmed that the web server itself was functioning.
+```bash
+curl -I --max-time 10 http://<EC2-PUBLIC-IP>
+```
 
-#### External Connectivity Testing
+This tested HTTP connectivity from the Mac to the EC2 instance.
 
-HTTP connectivity was tested from the Mac using:
+## Troubleshooting Methodology
 
-    curl -I --max-time 10 http://<EC2-PUBLIC-IP>
-
-This test was useful for distinguishing between:
-
-- Application/service problems
-- EC2 operating system problems
-- Security Group restrictions
-- Network ACL restrictions
-- AWS routing problems
-
-#### Troubleshooting Methodology
-
-The lab followed a layered troubleshooting approach:
+The project used a layered troubleshooting process:
 
 1. Verify the application locally.
-2. Verify the EC2 network interface.
-3. Verify the Linux routing table.
+2. Inspect the EC2 network interface.
+3. Inspect the Linux routing table.
 4. Verify the subnet route table.
 5. Verify the Internet Gateway.
-6. Verify the Network ACL.
-7. Verify the Security Group.
+6. Inspect Network ACL rules.
+7. Inspect Security Group rules.
 8. Test connectivity externally.
 9. Change one network control at a time.
-10. Retest after each change.
+10. Retest after each configuration change.
 
-This approach helps isolate the layer responsible for a connectivity failure instead of changing multiple components at once.
+This approach helps isolate the component responsible for a connectivity failure without changing multiple networking layers simultaneously.
 
+## Screenshots and Configuration Evidence
 
-### Lessons Learned
+### VPC and Routing
 
+![VPC Subnets](docs/screenshots/vpc-subnets.png)
 
-#### 1. EC2 Has Multiple Networking Layers
+![Route Tables](docs/screenshots/route-tables.png)
 
-An EC2 instance does not communicate directly with the internet. Traffic passes through multiple AWS networking components, including the subnet, route table, Internet Gateway, Network ACL, and Security Group.
+### Security Groups
 
-#### 2. Private and Public IP Addresses Have Different Roles
+![Security Groups](docs/screenshots/security-groups.png)
 
-The EC2 instance used a private IPv4 address inside the VPC while AWS provided a public IPv4 address for internet communication.
+![Web Security Group Inbound](docs/screenshots/web-sg-inbound.png)
 
-The private address is used for communication inside the VPC, while the public address provides external reachability when the relevant AWS networking configuration allows it.
+![Application Security Group Inbound](docs/screenshots/app-sg-inbound.png)
 
-#### 3. Route Tables Determine Where Traffic Goes
+![Application Security Group Outbound](docs/screenshots/app-sg-outbound.png)
 
-The route:
+![Database Security Group Inbound](docs/screenshots/db-sg-inbound.png)
 
-    0.0.0.0/0 -> Internet Gateway
+![Database Security Group Outbound](docs/screenshots/db-sg-outbound.png)
 
-allowed traffic destined for external networks to leave the VPC through the Internet Gateway.
+### EC2 and Connectivity Validation
 
-#### 4. Security Groups Are Stateful
+![Running EC2 Instances](docs/screenshots/running-instances.png)
 
-Security Groups operate at the instance/network-interface level and are stateful. When an inbound connection is permitted, the response traffic is automatically permitted for that established connection.
+![Successful Connectivity Test](docs/screenshots/connection-successful.png)
 
-#### 5. Network ACLs Are Stateless
+![Connectivity Troubleshooting](docs/screenshots/connection-troubleshooting.png)
 
-Network ACLs operate at the subnet level and are stateless. In more restrictive configurations, both inbound and outbound traffic must be explicitly permitted.
+## Key Technical Findings
 
-NACL rules are evaluated in ascending rule-number order, and the first matching rule is applied.
+1. A running application does not guarantee external network reachability.
+2. Private and public IP addresses serve different networking roles.
+3. Route tables determine where traffic is forwarded.
+4. Security Groups are stateful.
+5. Network ACLs are stateless and evaluate numbered rules in ascending order.
+6. Local service testing and external connectivity testing validate different parts of the system.
+7. Changing one network layer at a time makes troubleshooting more effective.
 
-#### 6. Local Testing and External Testing Are Different
+## Project Scope
 
-A successful:
+This repository contains the project documentation, configuration details, troubleshooting results, and screenshots.
 
-    curl -I http://127.0.0.1
+It does not currently include Terraform, CloudFormation, or deployment scripts for recreating the AWS infrastructure.
 
-only proves that the service is running locally on the EC2 instance.
+The CIDRs and settings documented here describe this specific lab environment and should be adapted before reuse.
 
-It does not prove that the service is reachable from the internet.
+## Cleanup and Cost Management
 
-External connectivity requires the complete network path to be correctly configured.
+For temporary AWS lab environments, unused resources should be stopped or terminated to avoid unnecessary charges.
 
-#### 7. Change One Network Layer at a Time
-
-During troubleshooting, changing multiple networking components simultaneously makes it difficult to identify the cause of a failure.
-
-This lab intentionally changed one control at a time and retested the connection after each change.
-
-
-### Cleanup
-
-
-For a temporary lab environment, unused AWS resources should be stopped or terminated after testing to avoid unnecessary charges.
-
-Before deleting resources, verify that they are not required by another project.
-
-Resources created or modified during this lab included:
+Resources created or modified during this project included:
 
 - EC2 instance
 - Security Group
 - VPC networking components
 - Nginx web server
 
-
-### Conclusion
-
-
-This project provided hands-on experience with AWS VPC networking and demonstrated how traffic flows from an external client to an EC2-hosted web server.
-
-The lab also demonstrated practical troubleshooting by intentionally introducing network failures and identifying which layer was responsible for blocking connectivity.
-
-The main goal was not only to configure the environment, but to understand how each networking layer contributes to successful connectivity.
+Before deleting resources, verify that they are not required by another project.
 
 ## Author
 
-**Umar Arshad** · [GitHub](https://github.com/umararshad0)
+**Umar Arshad**
+
+[GitHub Profile](https://github.com/umararshad0)
