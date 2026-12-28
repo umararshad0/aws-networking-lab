@@ -11,3 +11,7 @@ Recommendations for anyone rebuilding this lab. They have not been applied to or
 
 - Serve public traffic over HTTPS (TCP 443) with a valid certificate. Opening the port alone does not configure TLS.
 - Once HTTPS works, redirect HTTP to HTTPS.
+
+## Instance metadata
+
+- Require IMDSv2 on EC2 instances.
