@@ -319,6 +319,10 @@ The following screenshots document the AWS networking configuration and connecti
 7. Local service tests and external connectivity tests validate different parts of the system.
 8. Changing one network layer at a time makes troubleshooting more effective.
 
+## Security Hardening
+
+See the [security hardening guide](docs/security-hardening.md) for recommended improvements.
+
 ## Project Scope
 
 This repository contains project documentation, AWS configuration details, troubleshooting results, and screenshots.
