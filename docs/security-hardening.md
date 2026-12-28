@@ -15,3 +15,7 @@ Recommendations for anyone rebuilding this lab. They have not been applied to or
 ## Instance metadata
 
 - Require IMDSv2 on EC2 instances.
+
+## Network visibility
+
+- Enable VPC Flow Logs to record accepted and rejected traffic, and set a retention period to control cost.
